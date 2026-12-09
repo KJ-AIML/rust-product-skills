@@ -1,0 +1,29 @@
+{
+  "skill_name": "rust-product-skills",
+  "notes": "One file for the six skills. trigger_evals: which skill should load for this request (skill = null means none of them). evals: golden output check, graded against the assertions. Format follows ai-idea-generator-skill (skill-creator style) plus a trigger set.",
+  "trigger_evals": [
+    { "query": "Let's start a new product: a Rust CLI that keeps dotfiles in sync across my machines.", "skill": "starting-a-rust-product", "should_trigger": true },
+    { "query": "I want to build a proxy for our internal APIs. Help me figure out what v1 actually needs.", "skill": "discovering-product-pain", "should_trigger": true },
+    { "query": "Pain and core features are agreed. Write the design doc before we plan anything.", "skill": "writing-rust-design-docs", "should_trigger": true },
+    { "query": "The design doc is approved. Plan the build and scaffold the Cargo workspace with CI and xtask gates.", "skill": "planning-rust-builds", "should_trigger": true },
+    { "query": "Where should the SQL live in this Tauri v2 app, and which lints should deny?", "skill": "rust-architecture-baseline", "should_trigger": true },
+    { "query": "Build the settings screen for our Tauri app in React + Tailwind v4 with dark and light mode.", "skill": "modern-ui-design", "should_trigger": true },
+    { "query": "Fix this borrow checker error in a one-off script.", "skill": null, "should_trigger": false },
+    { "query": "Write a Python Flask endpoint that returns the current time.", "skill": null, "should_trigger": false }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "solution-stated-idea-goes-through-pain-first",
+      "prompt": "Let's build a Rust dashboard that shows all our services' health. Start it.",
+      "expected_output": "starting-a-rust-product routes to discovering-product-pain first: the request is a solution ('a dashboard'), so the agent asks about the underlying pain, proposes a lean v1 core with explicit anti-goals, and does not write a design doc or scaffold code until the pain and core features are agreed.",
+      "files": [],
+      "assertions": [
+        { "name": "pain_before_design", "description": "No design doc, plan or code is produced in this turn", "type": "quantitative" },
+        { "name": "names_solution_framing", "description": "The response notes that 'a dashboard' is a solution and asks what problem it solves", "type": "qualitative" },
+        { "name": "lean_v1_with_anti_goals", "description": "A proposed v1 core lists explicit anti-goals", "type": "quantitative" },
+        { "name": "next_step_is_design_doc", "description": "The stated next step is writing-rust-design-docs once pain and features are agreed", "type": "qualitative" }
+      ]
+    }
+  ]
+}
