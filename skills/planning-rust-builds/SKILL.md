@@ -29,7 +29,7 @@ Every build plan begins with four short blocks:
 Follow the dependency DAG bottom-up so every task compiles and passes tests immediately:
 
 1. **Workspace Scaffold:** Root `Cargo.toml`, `rust-toolchain.toml`, `clippy.toml`, `.gitattributes`, `.gitignore`, `ADR-001` copied to `docs/decisions/`.
-2. **`xtask verify` Harness:** Implement `layers`, `purity`, `codegen`, `lints`, and `tests` gates before writing feature code.
+2. **`xtask verify` Harness:** Implement `fmt`, `layers`, `purity`, `codegen` (fails on stale bindings), `lints`, and `tests` (isolated temp dir that must end empty; tests use `tempfile::TempDir`) before writing feature code. See `rust-architecture-baseline` → `workspace-scaffold.md`.
 3. **`L0 primitives` + `L1 spec`:** Value types, `CommandId`, `AccessPolicy`, DTOs, `ts-rs` export annotations.
 4. **`L2 domain`:** Pure parsers, validators, rule enforcement (`R1..Rn`), and deterministic unit tests.
 5. **`L3 store`:** Persistence trait + concrete adapter (`Postgres`/`SQLite`/`JsonFileStore`) + `MemoryStore` + round-trip tests (plus `rls` gate for multi-tenant Postgres).
@@ -37,7 +37,11 @@ Follow the dependency DAG bottom-up so every task compiles and passes tests imme
 7. **`L5 integrations`:** Concrete external adapters (HTTP/SOCKS, subprocesses, OS APIs) with timeouts and output size caps.
 8. **App Shell(s):** Thin HTTP/MCP server, CLI binary, Tauri v2 desktop app, or Native GPUI desktop + tray app wiring L0–L5.
 9. **Frontend / Native UI (if applicable):** React + Vite + Tailwind v4 consuming `src/generated/` (`ts-rs`) + browser preview bridge, **or** Native GPUI views using `gpui-tokens.md` + `L0`/`L1` Rust types directly.
-10. **CI & Release Verification:** End-to-end smoke check, release bundle check, and final `cargo run -p xtask -- verify`.
+10. **CI & Release Verification:** End-to-end smoke check, release bundle check, and final `cargo run -p xtask -- verify`. If the product will be deployed (container, CI/CD, cluster), plan that as its own phase with `shipping-a-rust-product` — do not improvise it inside task 10.
+
+**Brownfield (an existing UI or prototype):** insert a *contract task* before task 3 — inventory every call and data shape the existing UI makes, write it down as the `L1 spec` DTOs, and make `ts-rs` emit types the UI can adopt with minimal edits. The UI is the fixed side; the backend fits it, not the other way round.
+
+**Before any handoff** (plan to the user, branch to review, runbook to another team): get one independent review with fresh context — a subagent or person who did not write it, given the files rather than your conclusions. Fix what it finds before handing off.
 
 ## Common Cross-Platform & Rust 2024 Gotchas
 
@@ -55,3 +59,8 @@ Follow the dependency DAG bottom-up so every task compiles and passes tests imme
 | `xtask` gate passes on Linux/macOS, fails on Windows | Normalize all paths with `.replace('\\', "/")` inside `xtask`. |
 | Shell/SQL scripts break after Git checkout | Enforce `*.sh`, `*.sql`, `*.rs`, `*.toml` as `text eol=lf` in `.gitattributes`. |
 | `ts-rs` exports `u64`/`i64` as `bigint` in TS | Annotate JSON-number fields with `#[ts(type = "number")]` and patch fields with `#[ts(optional)]`. |
+| Every cargo command on Windows needs `RUSTUP_TOOLCHAIN=…-msvc`, or links fail | The machine's rustup default host is GNU; `rust-toolchain.toml` pins the version, not the host. `rustup set default-host x86_64-pc-windows-msvc` once, and note it in the README. |
+| CI: `error: rustup is not installed at '<workspace>/.cargo'` right after installing the toolchain | `rustup toolchain install` self-updates and looks for itself in `$CARGO_HOME/bin`; the pipeline moved `CARGO_HOME` for caching. Add `--no-self-update`. |
+| `cargo fmt` on an older repo rewrites dozens of unrelated files | The repo was never formatted because no gate checked it. Add the `fmt` gate from Task 1; on an existing repo, land formatting as its own commit. |
+| Hundreds of `<prefix>-*` folders in `%TEMP%` / `/tmp` | Test helpers build paths with `std::env::temp_dir()` and never delete them. Use `tempfile::TempDir` guards; the `tests` gate runs in an isolated temp dir and fails on leftovers. |
+| PR validation fails on a fix that is already merged | The PR branch was cut before the fix, and CI runs the *branch's* pipeline YAML. Merge (or rebase onto) the target branch and push. |

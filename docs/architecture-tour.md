@@ -1,8 +1,8 @@
 # Rust Product Skills · Architecture & Lifecycle Tour
 
-_How six modular skills take a Rust product from concrete user pain to a verified `L0`–`L5` Edition 2024 workspace and modern UI._
+_How seven modular skills take a Rust product from concrete user pain to a verified `L0`–`L5` Edition 2024 workspace and modern UI._
 
-> `KJ-AIML/rust-product-skills` is a brand-neutral kit of six `agentskills.io` skills for coding agents. Every anti-goal becomes a tested engine rule (`R1..Rn`), and every architectural boundary is checked mechanically by `cargo run -p xtask -- verify`.
+> `KJ-AIML/rust-product-skills` is a brand-neutral kit of seven `agentskills.io` skills for coding agents. Every anti-goal becomes a tested engine rule (`R1..Rn`), and every architectural boundary is checked mechanically by `cargo run -p xtask -- verify`.
 
 <p align="center">
   <img src="assets/runtime-3d-light.gif" width="820" alt="3D isometric walkthrough of one command flowing through Modern UI, App Shell, L4 Engine, L2 Domain, L3 Store, and L5 Port, including failure isolation and xtask verify">
@@ -14,7 +14,7 @@ _How six modular skills take a Rust product from concrete user pain to a verifie
 
 Coding agents move fast, which makes architectural drift happen fast too: they scaffold crates before the real problem is clear, scatter `.unwrap()` calls across handlers, mix SQL or HTTP into business logic, and duplicate Rust structs by hand in TypeScript.
 
-`rust-product-skills` turns Rust product engineering discipline into six composable skills with **zero locked-in brand identity**:
+`rust-product-skills` turns Rust product engineering discipline into seven composable skills with **zero locked-in brand identity**:
 
 - **Problem before crates.** Discovery locks down concrete friction, lean v1 scope (`F1..F8`), and trust-breaking anti-goals before touching `Cargo.toml`.
 - **Rules in the engine, not the UI.** Every anti-goal maps to a testable domain/engine check (`R1..Rn`) enforced inside `Engine::execute`, never just a disabled button.

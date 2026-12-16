@@ -6,7 +6,8 @@
 ## Global Constraints
 - Rust Edition 2024, toolchain pinned in `rust-toolchain.toml`
 - Workspace lints: deny `unwrap_used`, `expect_used`, `panic`, `todo`, `unimplemented`, `unreachable`, `dbg_macro`, `as_conversions`; forbid `unsafe_code`
-- Verification gate: `cargo run -p xtask -- verify`
+- Verification gate: `cargo run -p xtask -- verify` (`fmt` · `layers` · `purity` · `codegen` · `lints` · `tests` in an isolated temp dir)
+- Toolchain host on Windows: `x86_64-pc-windows-msvc` (`rustup show`)
 
 ## Plan-Level Calls (`[call]`)
 - Repo / package name: `<name>`
@@ -28,7 +29,7 @@
 
 ### Task 1: Workspace Scaffold & `xtask verify`
 - **Files:** `Cargo.toml`, `rust-toolchain.toml`, `clippy.toml`, `xtask/src/main.rs`
-- **Produces:** Working `layers`, `purity`, `codegen`, `lints`, and `tests` gates
+- **Produces:** Working `fmt`, `layers`, `purity`, `codegen` (fails on stale bindings), `lints`, and `tests` (temp-dir leak check) gates
 - **Verify:** `cargo run -p xtask -- verify`
 
 ### Task 2: `L0 primitives`, `L1 spec`, and `L2 domain`
@@ -55,3 +56,7 @@
 - **Files:** `desktop-tauri/src/` (or `web/src/`) **or** `apps/<prefix>-desktop/src/` (GPUI)
 - **Produces:** React + Vite + Tailwind v4 UI + preview bridge, **or** Native GPUI views + Menu Bar / Tray controller
 - **Verify:** `npm run typecheck && npm run build` + browser inspection **or** `cargo run -p xtask -- verify` + `cargo build -p <prefix>-desktop` + CLI smoke run
+
+### Before handoff (every phase)
+- **Independent review:** one reviewer with fresh context reads the diff and this plan; findings fixed or recorded as rulings.
+- **If shipping:** a separate phase planned with `shipping-a-rust-product` (container, CI/CD, deploy stack, local cluster smoke test, handoff runbook).

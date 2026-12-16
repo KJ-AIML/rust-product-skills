@@ -5,7 +5,7 @@
 <h1 align="center">rust-product-skills</h1>
 
 <p align="center"><b>Build a real Rust product from zero, with architecture gates your agent cannot skip.</b><br>
-Six modular <a href="https://agentskills.io">agentskills.io</a> skills for coding agents: discover concrete user pain, lock engine rules in a design doc,<br>
+Seven modular <a href="https://agentskills.io">agentskills.io</a> skills for coding agents: discover concrete user pain, lock engine rules in a design doc,<br>
 scaffold a strict <code>L0</code>–<code>L5</code> Rust Edition 2024 workspace, and pair it with a brand-neutral modern UI.</p>
 
 <p align="center">
@@ -66,7 +66,7 @@ Or run it yourself via the [`skills` CLI](https://skills.sh/):
 ```sh
 npx skills add KJ-AIML/rust-product-skills          # install into the current project
 npx skills add KJ-AIML/rust-product-skills -g       # install globally for your user
-npx skills add KJ-AIML/rust-product-skills --all    # install all 6 skills to all detected agents
+npx skills add KJ-AIML/rust-product-skills --all    # install all 7 skills to all detected agents
 npx skills add KJ-AIML/rust-product-skills --list   # preview available skills without installing
 ```
 
@@ -123,7 +123,7 @@ If you prefer a local git clone so updates arrive with `git pull`:
 
 </details>
 
-## The 6 skills
+## The 7 skills
 
 Each skill follows the open [agentskills.io](https://agentskills.io) specification so you can run the full gated lifecycle from scratch or invoke any single skill on an existing repository.
 
@@ -135,6 +135,7 @@ Each skill follows the open [agentskills.io](https://agentskills.io) specificati
 | 3 | [`rust-architecture-baseline`](skills/rust-architecture-baseline/SKILL.md) | `L0`–`L5` layered Rust Edition 2024 workspace, strict deny lints, `Engine::execute`, `xtask verify` · [`workspace-scaffold.md`](skills/rust-architecture-baseline/references/workspace-scaffold.md) |
 | 4 | [`planning-rust-builds`](skills/planning-rust-builds/SKILL.md) | Phase 1–2 bottom-up DAG plans, top 5 failure modes, cross-platform & Windows gotchas · [`plan-template.md`](skills/planning-rust-builds/references/plan-template.md) |
 | 5 | [`modern-ui-design`](skills/modern-ui-design/SKILL.md) | Brand-neutral dark-first + light-mode token system, hairline surfaces, React + Vite + Tailwind v4 (`ts-rs`) &amp; Native GPUI · [`design-tokens.md`](skills/modern-ui-design/references/design-tokens.md) · [`gpui-tokens.md`](skills/modern-ui-design/references/gpui-tokens.md) · [`component-patterns.md`](skills/modern-ui-design/references/component-patterns.md) |
+| 6 | [`shipping-a-rust-product`](skills/shipping-a-rust-product/SKILL.md) | Container, CI/CD, deploy stack and local cluster smoke test in the house's names; DEV-first plan and a handoff runbook with an Expected line per step · [`handoff-runbook-template.md`](skills/shipping-a-rust-product/references/handoff-runbook-template.md) |
 
 ## Layered architecture
 
@@ -203,9 +204,11 @@ sequenceDiagram
 
 Conventions drift when agents iterate quickly. Every workspace generated with these skills ships a single verification entrypoint (`cargo run -p xtask -- verify`) that checks:
 
+- **Formatting**: `cargo fmt --all -- --check` from the first commit, so `cargo fmt` never rewrites unrelated files later.
 - **Strict lints**: `unsafe_code = "forbid"`, plus `unwrap_used`, `expect_used`, `panic`, `todo`, `unimplemented`, `unreachable`, `dbg`, and `as_conversions` denied under `clippy --all-targets -- -D warnings`.
 - **Layer DAG & source purity**: `xtask` walks `cargo metadata` and `L0`–`L2` source files so forbidden crates (`tokio`, `reqwest`, `sqlx`, `std::fs`, `std::process`, `std::net`) can never sneak into the pure core.
 - **TypeScript contract sync**: `ts-rs` exports Rust DTOs cleanly into the frontend without manual drift.
+- **Test hygiene**: `cargo test` runs in an isolated temp dir that must be empty afterwards; tests use `tempfile::TempDir`.
 - **Database & tenant safety**: Integration tests plus optional Postgres Row-Level Security (`RLS`) checks for multi-tenant services.
 
 <details>
@@ -222,6 +225,8 @@ Conventions drift when agents iterate quickly. Every workspace generated with th
 | Windows subprocess window flash | Console window flashes when a desktop GUI spawns a CLI | Set `windows_subsystem = "windows"` and `.creation_flags(0x0800_0000)` (`CREATE_NO_WINDOW`) under `#[cfg(windows)]` |
 | `xtask` passes on Linux/macOS, fails on Windows | Backslash paths break string checks | Normalize all paths with `.replace('\\', "/")` inside `xtask` |
 | Shell / SQL scripts break on checkout | CRLF line endings break bash/migrations | Enforce `*.sh`, `*.sql`, `*.rs`, `*.toml` as `text eol=lf` in `.gitattributes` |
+| Windows builds need `RUSTUP_TOOLCHAIN=…-msvc` every time | `rust-toolchain.toml` pins the version, not the host; a GNU default host breaks links | `rustup set default-host x86_64-pc-windows-msvc` once, noted in the README |
+| CI fails right after installing Rust | `rustup` self-updates and looks for itself in a relocated `$CARGO_HOME/bin` | `rustup toolchain install … --no-self-update` |
 
 </details>
 

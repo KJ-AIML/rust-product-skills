@@ -25,6 +25,7 @@ Save as `docs/decisions/ADR-001-<product>-design.md` inside the repository (or `
 
 - **`[user]`** — Explicitly stated by the user and traceable to the conversation.
 - **`[call]`** — Chosen by the author/agent as a sensible default; explicitly open to veto.
+- **`[existing]`** — Fixed by something already running that this product must fit: an existing UI's API contract and data shapes (brownfield), or the organization's house conventions (pipeline variable names, environments, image/namespace names, secret store). Cite where it was read from; changing it is a separate, agreed decision.
 - **Unlabelled** — Factual explanation or consequence.
 - Never promote a `[call]` to `[user]` just because nobody objected yet.
 
@@ -36,7 +37,7 @@ Save as `docs/decisions/ADR-001-<product>-design.md` inside the repository (or `
 4. **Rules Protecting Anti-Goals (`R1..Rn`)** — Every anti-goal maps to a domain/engine check AND an automated test. Never rely solely on disabling a button in the UI.
 5. **Architecture & Baseline Profile** — Declare the runtime profile (`Backend Service` vs. `Desktop / CLI`), crate tree (`L0`–`L5`), surfaces, and any baseline deviations recorded as an ADR section.
 6. **Build Order & First Demo** — 2–3 phases with `Builds` and `Done when`. Phase 2 at latest ends with a runnable end-to-end demo.
-7. **Carry-Over & Prior Art** — If porting from an existing tool, map `Concept -> New location -> Left behind`.
+7. **Carry-Over & Prior Art** — If porting from an existing tool, map `Concept -> New location -> Left behind`. If building the backend for an existing UI, list its contract (calls, data shapes, error cases) as `[existing]` decisions here.
 8. **Extension & Integration Boundaries** — External dependencies isolated as L4 traits implemented in L5.
 9. **Left to the Builder** — Low-stakes choices intentionally left unconstrained.
 10. **Open Questions** — Only blockers where a wrong guess causes rework.

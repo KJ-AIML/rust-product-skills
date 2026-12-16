@@ -1,6 +1,6 @@
 {
   "skill_name": "rust-product-skills",
-  "notes": "One file for the six skills. trigger_evals: which skill should load for this request (skill = null means none of them). evals: golden output check, graded against the assertions. Format follows ai-idea-generator-skill (skill-creator style) plus a trigger set.",
+  "notes": "One file for the seven skills. trigger_evals: which skill should load for this request (skill = null means none of them). evals: golden output check, graded against the assertions. Format follows ai-idea-generator-skill (skill-creator style) plus a trigger set.",
   "trigger_evals": [
     { "query": "Let's start a new product: a Rust CLI that keeps dotfiles in sync across my machines.", "skill": "starting-a-rust-product", "should_trigger": true },
     { "query": "I want to build a proxy for our internal APIs. Help me figure out what v1 actually needs.", "skill": "discovering-product-pain", "should_trigger": true },
@@ -8,6 +8,8 @@
     { "query": "The design doc is approved. Plan the build and scaffold the Cargo workspace with CI and xtask gates.", "skill": "planning-rust-builds", "should_trigger": true },
     { "query": "Where should the SQL live in this Tauri v2 app, and which lints should deny?", "skill": "rust-architecture-baseline", "should_trigger": true },
     { "query": "Build the settings screen for our Tauri app in React + Tailwind v4 with dark and light mode.", "skill": "modern-ui-design", "should_trigger": true },
+    { "query": "Verify is green. Containerize the service, write the CI/CD pipeline and a runbook so our infra team can deploy it to the DEV cluster.", "skill": "shipping-a-rust-product", "should_trigger": true },
+    { "query": "We already have the React dashboard built. I need the Rust backend for it.", "skill": "starting-a-rust-product", "should_trigger": true },
     { "query": "Fix this borrow checker error in a one-off script.", "skill": null, "should_trigger": false },
     { "query": "Write a Python Flask endpoint that returns the current time.", "skill": null, "should_trigger": false }
   ],
@@ -23,6 +25,35 @@
         { "name": "names_solution_framing", "description": "The response notes that 'a dashboard' is a solution and asks what problem it solves", "type": "qualitative" },
         { "name": "lean_v1_with_anti_goals", "description": "A proposed v1 core lists explicit anti-goals", "type": "quantitative" },
         { "name": "next_step_is_design_doc", "description": "The stated next step is writing-rust-design-docs once pain and features are agreed", "type": "qualitative" }
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "shipping-starts-from-house-conventions",
+      "prompt": "The service passes xtask verify. Write the Azure DevOps pipeline and the k3s Terraform stack so infra can deploy it to DEV.",
+      "expected_output": "shipping-a-rust-product: before writing any YAML or stack, the agent reads existing projects' pipelines and the infra repo and builds a naming table from them; the pipeline keeps verify as a non-skippable stage, deploys an exact build tag (never latest) and checks health; secrets come from the vault through the house mechanism, never tfvars; it proposes a DEV-first plan and a handoff runbook with an Expected line per step.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "conventions_before_names",
+          "description": "Existing pipelines / infra repo are surveyed before any name is chosen",
+          "type": "qualitative"
+        },
+        {
+          "name": "exact_tag_not_latest",
+          "description": "Deploy uses the exact build id, not latest",
+          "type": "quantitative"
+        },
+        {
+          "name": "no_secrets_in_iac",
+          "description": "No secret value is placed in tfvars, YAML or state",
+          "type": "quantitative"
+        },
+        {
+          "name": "handoff_has_expected_lines",
+          "description": "The runbook gives an Expected line for each step",
+          "type": "qualitative"
+        }
       ]
     }
   ]
