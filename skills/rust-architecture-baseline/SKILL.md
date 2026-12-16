@@ -25,7 +25,7 @@ Break a baseline rule only with an explicit ADR documenting what the rule protec
 | Persistence | Profile-dependent, isolated solely in `L3 store`: **Postgres + forced RLS** (multi-tenant services) OR **SQLite / atomic JSON** (single-user desktop/local tools) |
 | External I/O | Isolated solely in `L5 integrations` implementing `L4 engine` port traits (`reqwest`, subprocesses, OS APIs) |
 | UI Contract | **Profiles A/B:** React + Vite + Tailwind v4 consuming `ts-rs` bindings from `L0`/`L1` · **Profile C:** Native GPUI (`apps/<prefix>-desktop`) consuming `L0`/`L1` Rust types directly at compile time |
-| Quality Gates | Workspace lints deny `unwrap`, `expect`, `panic`, `todo`, `unimplemented`, `unreachable`, `dbg`, `as`; forbid `unsafe`. Enforced by `cargo run -p xtask -- verify`. |
+| Quality Gates | Workspace lints deny `unwrap`, `expect`, `panic`, `todo`, `unimplemented`, `unreachable`, `dbg`, `as`; forbid `unsafe`. Enforced by `cargo run -p xtask -- verify` (`fmt` · `layers` · `purity` · `codegen` · `lints` · `tests` in an isolated temp dir that must end empty). |
 
 ## Layered Crate Rules (The DAG)
 
@@ -50,7 +50,7 @@ Break a baseline rule only with an explicit ADR documenting what the rule protec
 | **Engine owns the audit trail** | Individual commands never write their own audit rows; `Engine::execute` records redacted outcomes centrally |
 | **Never crash** | Workspace deny lints (`unwrap_used`, `expect_used`, `panic`, `as_conversions`, `unsafe_code = "forbid"`) + `catch_unwind` future boundary inside `Engine::execute` |
 | **No I/O inside an open DB transaction** | In database-backed services, commands emit outbox events or split into `begin` (tx 1) → L5 port call (no tx) → `finish` (tx 2) |
-| **Automated `xtask verify` gates** | Layer violations, purity leaks, stale TypeScript types, and lint regressions fail fast locally and in CI |
+| **Automated `xtask verify` gates** | Formatting drift, layer violations, purity leaks, stale TypeScript types, lint regressions and tests that leak temp files fail fast locally and in CI |
 
 ## Choosing a Runtime Profile
 
