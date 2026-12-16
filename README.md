@@ -6,39 +6,43 @@
 
 <p align="center"><b>Build a real Rust product from zero, with architecture gates your agent cannot skip.</b><br>
 Seven modular <a href="https://agentskills.io">agentskills.io</a> skills for coding agents: discover concrete user pain, lock engine rules in a design doc,<br>
-scaffold a strict <code>L0</code>–<code>L5</code> Rust Edition 2024 workspace, and pair it with a brand-neutral modern UI.</p>
+scaffold a strict <code>L0</code>–<code>L5</code> Rust Edition 2024 workspace, pair it with a brand-neutral modern UI,<br>and ship it to a real environment under your organization's names.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Rust-Edition%202024-CE422B?logo=rust&logoColor=white" alt="Rust Edition 2024">
   <a href="https://skills.sh/"><img src="https://img.shields.io/badge/npx%20skills-compatible-2563EB" alt="Compatible with npx skills add"></a>
-  <img src="https://img.shields.io/badge/skills-6%20modular-0D9488" alt="6 modular skills">
+  <img src="https://img.shields.io/badge/skills-7%20modular-0D9488" alt="7 modular skills">
   <img src="https://img.shields.io/badge/profiles-Service%20%C2%B7%20Tauri%20v2%20%C2%B7%20GPUI%20%C2%B7%20CLI-E2862A" alt="Backend Service, Tauri v2 Desktop, Native GPUI Desktop, and CLI profiles">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT license"></a>
   <a href="https://github.com/KJ-AIML/rust-product-skills"><img src="https://img.shields.io/github/stars/KJ-AIML/rust-product-skills?style=social" alt="GitHub stars"></a>
 </p>
 
 <p align="center">
-  <b><a href="#quick-start">Quick start</a></b> · <a href="#the-6-skills">Skills</a> · <a href="#layered-architecture">Architecture</a> · <a href="#three-app-profiles">App profiles</a> · <a href="#modern-ui-system">Modern UI</a> · <a href="docs/architecture-tour.md">Tour</a> · <a href="#license">MIT</a><br>
+  <b><a href="#quick-start">Quick start</a></b> · <a href="#the-7-skills">Skills</a> · <a href="#layered-architecture">Architecture</a> · <a href="#three-app-profiles">App profiles</a> · <a href="#modern-ui-system">Modern UI</a> · <a href="docs/architecture-tour.md">Tour</a> · <a href="#license">MIT</a><br>
   <sub>Works with Antigravity · Claude Code · Codex · Cursor · Gemini CLI · Copilot CLI</sub>
 </p>
 
 <table>
   <tr>
-    <td width="25%" valign="top">
+    <td width="20%" valign="top">
       <b>Discover</b><br>
       Start from concrete friction, size the MVP honestly, and turn anti-goals into boundaries before touching <code>Cargo.toml</code>.
     </td>
-    <td width="25%" valign="top">
+    <td width="20%" valign="top">
       <b>Design</b><br>
-      Write a decision-labeled spec (<code>[user]</code> vs <code>[call]</code>) with explicit engine rules <code>R1..Rn</code> a cold reader can build from.
+      Write a decision-labeled spec (<code>[user]</code> · <code>[call]</code> · <code>[existing]</code>) with explicit engine rules <code>R1..Rn</code> a cold reader can build from.
     </td>
-    <td width="25%" valign="top">
+    <td width="20%" valign="top">
       <b>Architect &amp; Gate</b><br>
-      Scaffold a strict <code>L0</code>–<code>L5</code> workspace where <code>cargo run -p xtask -- verify</code> enforces layers, purity, lints, and <code>ts-rs</code>.
+      Scaffold a strict <code>L0</code>–<code>L5</code> workspace where <code>cargo run -p xtask -- verify</code> enforces formatting, layers, purity, lints, <code>ts-rs</code> sync, and leak-free tests.
     </td>
-    <td width="25%" valign="top">
+    <td width="20%" valign="top">
       <b>Craft UI</b><br>
       Pair the Rust core with a brand-neutral dark-first &amp; light-mode React + Tailwind v4 UI (<code>ts-rs</code>) or a native GPUI desktop view.
+    </td>
+    <td width="20%" valign="top">
+      <b>Ship</b><br>
+      Container, CI/CD and deploy stack in your organization's names, proven on a local cluster, then a DEV-first handoff runbook with an Expected line per step.
     </td>
   </tr>
 </table>
@@ -82,6 +86,8 @@ Then prompt your coding agent directly, for example:
 - *"Write a decision-labeled design doc with `writing-rust-design-docs` and define rules `R1..Rn`."*
 - *"Scaffold a new Rust workspace using `rust-architecture-baseline` (Backend Service profile) and wire up `xtask verify`."*
 - *"Build the settings and status dashboard with `modern-ui-design`, dark/light tokens, and `ts-rs` bindings."*
+- *"We already have the dashboard UI. Use `starting-a-rust-product` to build its Rust backend (brownfield entry)."*
+- *"Verify is green. Use `shipping-a-rust-product` to containerize it, write the pipeline, and prepare a handoff runbook for our infra team."*
 
 <details>
 <summary><b>Manual git clone, symlink installers (Windows / macOS / Linux), and agent directories</b></summary>
@@ -129,11 +135,11 @@ Each skill follows the open [agentskills.io](https://agentskills.io) specificati
 
 | Stage | Skill | Focus & bundled references |
 | :---: | :--- | :--- |
-| 0 | [`starting-a-rust-product`](skills/starting-a-rust-product/SKILL.md) | End-to-end lifecycle map, stop-and-approve gates (and autonomous fast-track rules) from idea to verified first slice |
+| 0 | [`starting-a-rust-product`](skills/starting-a-rust-product/SKILL.md) | End-to-end lifecycle map, stop-and-approve gates (and autonomous fast-track rules) from idea — or an existing UI (brownfield entry) — to a verified first slice and a shipped first environment |
 | 1 | [`discovering-product-pain`](skills/discovering-product-pain/SKILL.md) | Concrete friction discovery, realistic MVP scope sizing (`F1..F8`), profile choice, and non-negotiable anti-goals |
-| 2 | [`writing-rust-design-docs`](skills/writing-rust-design-docs/SKILL.md) | Decision-labeled specs (`[user]` vs `[call]`), engine-enforced rules `R1..Rn`, cold-reader check · [`design-doc-template.md`](skills/writing-rust-design-docs/references/design-doc-template.md) |
+| 2 | [`writing-rust-design-docs`](skills/writing-rust-design-docs/SKILL.md) | Decision-labeled specs (`[user]` · `[call]` · `[existing]`), engine-enforced rules `R1..Rn`, cold-reader check · [`design-doc-template.md`](skills/writing-rust-design-docs/references/design-doc-template.md) |
 | 3 | [`rust-architecture-baseline`](skills/rust-architecture-baseline/SKILL.md) | `L0`–`L5` layered Rust Edition 2024 workspace, strict deny lints, `Engine::execute`, `xtask verify` · [`workspace-scaffold.md`](skills/rust-architecture-baseline/references/workspace-scaffold.md) |
-| 4 | [`planning-rust-builds`](skills/planning-rust-builds/SKILL.md) | Phase 1–2 bottom-up DAG plans, top 5 failure modes, cross-platform & Windows gotchas · [`plan-template.md`](skills/planning-rust-builds/references/plan-template.md) |
+| 4 | [`planning-rust-builds`](skills/planning-rust-builds/SKILL.md) | Phase 1–2 bottom-up DAG plans, top 5 failure modes, brownfield contract task, review before handoff, cross-platform & Windows gotchas · [`plan-template.md`](skills/planning-rust-builds/references/plan-template.md) |
 | 5 | [`modern-ui-design`](skills/modern-ui-design/SKILL.md) | Brand-neutral dark-first + light-mode token system, hairline surfaces, React + Vite + Tailwind v4 (`ts-rs`) &amp; Native GPUI · [`design-tokens.md`](skills/modern-ui-design/references/design-tokens.md) · [`gpui-tokens.md`](skills/modern-ui-design/references/gpui-tokens.md) · [`component-patterns.md`](skills/modern-ui-design/references/component-patterns.md) |
 | 6 | [`shipping-a-rust-product`](skills/shipping-a-rust-product/SKILL.md) | Container, CI/CD, deploy stack and local cluster smoke test in the house's names; DEV-first plan and a handoff runbook with an Expected line per step · [`handoff-runbook-template.md`](skills/shipping-a-rust-product/references/handoff-runbook-template.md) |
 
@@ -147,7 +153,7 @@ Each skill follows the open [agentskills.io](https://agentskills.io) specificati
     <img src="docs/assets/architecture-blueprint-light.png" width="860" alt="Layered Rust L0 through L5 workspace architecture blueprint showing Delivery Surfaces, inverted L5 Integrations port, L4 Engine, L3 Store, zero-I/O Pure Core, ts-rs codegen, and the 5-stage cargo xtask verify gate">
   </picture>
   <br>
-  <sub>Strict <code>L0</code>–<code>L5</code> workspace DAG with inverted <code>L5</code> port traits, <code>ts-rs</code> codegen, and the 5-gate <code>cargo run -p xtask -- verify</code> harness.</sub>
+  <sub>Strict <code>L0</code>–<code>L5</code> workspace DAG with inverted <code>L5</code> port traits, <code>ts-rs</code> codegen, and the <code>cargo run -p xtask -- verify</code> gate harness.</sub>
 </p>
 
 | Layer | Crate | Depends on | Enforced invariant |
@@ -253,10 +259,10 @@ The same `L0`–`L5` core adapts to three production deployment shapes documente
 
 ## Learn more
 
-- [Architecture & Lifecycle Tour](docs/architecture-tour.md): full walkthrough of all 5 stages, `L0`–`L5` Mermaid DAG, `Engine::execute` sequence, profile comparison, and Rust 2024 gotchas
+- [Architecture & Lifecycle Tour](docs/architecture-tour.md): full walkthrough of all 6 stages, `L0`–`L5` Mermaid DAG, `Engine::execute` sequence, profile comparison, and Rust 2024 gotchas
 - [Workspace & `xtask verify` scaffold](skills/rust-architecture-baseline/references/workspace-scaffold.md): root `Cargo.toml` lints, `rust-toolchain.toml`, and `xtask` gate implementation
 - [Profile A: Backend Service](skills/rust-architecture-baseline/references/backend-service-profile.md) · [Profile B: Desktop & CLI (Tauri v2)](skills/rust-architecture-baseline/references/desktop-cli-profile.md) · [Profile C: Native GPUI Desktop & CLI](skills/rust-architecture-baseline/references/gpui-desktop-profile.md)
-- [ADR design doc template](skills/writing-rust-design-docs/references/design-doc-template.md) · [Phase 1–2 build plan template](skills/planning-rust-builds/references/plan-template.md)
+- [ADR design doc template](skills/writing-rust-design-docs/references/design-doc-template.md) · [Phase 1–2 build plan template](skills/planning-rust-builds/references/plan-template.md) · [Handoff runbook template](skills/shipping-a-rust-product/references/handoff-runbook-template.md)
 - [Design tokens (Web / Tauri)](skills/modern-ui-design/references/design-tokens.md) · [Design tokens (Native GPUI)](skills/modern-ui-design/references/gpui-tokens.md) · [Component patterns & UI verification](skills/modern-ui-design/references/component-patterns.md)
 
 ## Contributing

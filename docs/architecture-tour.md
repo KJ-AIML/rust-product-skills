@@ -18,23 +18,27 @@ Coding agents move fast, which makes architectural drift happen fast too: they s
 
 - **Problem before crates.** Discovery locks down concrete friction, lean v1 scope (`F1..F8`), and trust-breaking anti-goals before touching `Cargo.toml`.
 - **Rules in the engine, not the UI.** Every anti-goal maps to a testable domain/engine check (`R1..Rn`) enforced inside `Engine::execute`, never just a disabled button.
-- **Mechanical gates over tribal memory.** `cargo run -p xtask -- verify` checks layer DAGs, `L0`–`L2` purity, `ts-rs` TypeScript sync, strict deny lints, and tests on every change.
+- **Mechanical gates over tribal memory.** `cargo run -p xtask -- verify` checks formatting, layer DAGs, `L0`–`L2` purity, `ts-rs` TypeScript sync, strict deny lints, and tests (which must not leak temp files) on every change.
+- **Shipping is a stage, not an afterthought.** Container, pipeline and deploy stack follow the organization's existing names, are proven on a local cluster at the real version, and reach the infra team as a runbook with an Expected line per step.
 - **One core, three app shapes.** The same `L0`–`L5` workspace powers multi-tenant Backend Services (Axum / MCP + Postgres RLS), Tauri v2 Desktop / CLI apps, and Native GPUI Desktop + Menu Bar / Tray apps.
 
-## 2. The 5-Stage Lifecycle & Approval Gates
+## 2. The 6-Stage Lifecycle & Approval Gates
 
 Orchestrated by [`starting-a-rust-product`](../skills/starting-a-rust-product/SKILL.md): never bundle the design doc and build plan in the same message — one gate at a time avoids wasted rework.
 
 | Stage | Skill | Output | Gated Flow (Default) | Autonomous Fast-Track |
 | :---: | :--- | :--- | :--- | :--- |
 | 1 | [`discovering-product-pain`](../skills/discovering-product-pain/SKILL.md) | Pain playback, `F1..F8`, profile, anti-goal | User confirms playback | Summarize assumptions briefly |
-| 2 | [`writing-rust-design-docs`](../skills/writing-rust-design-docs/SKILL.md) | `ADR-001` (`[user]` vs `[call]`, `R1..Rn`) | User approves ADR & rules | Record `ADR-001` + `[call]` log |
+| 2 | [`writing-rust-design-docs`](../skills/writing-rust-design-docs/SKILL.md) | `ADR-001` (`[user]` · `[call]` · `[existing]`, `R1..Rn`) | User approves ADR & rules | Record `ADR-001` + `[call]` log |
 | 3 | [`planning-rust-builds`](../skills/planning-rust-builds/SKILL.md) | Phase 1–2 bottom-up DAG plan | User approves build plan | Sequence Phase 1–2 inline |
 | 4 | [`rust-architecture-baseline`](../skills/rust-architecture-baseline/SKILL.md) | `L0`–`L5` crates + `xtask verify` + first slice | `cargo run -p xtask -- verify` passes | `cargo run -p xtask -- verify` passes |
 | 5 | [`modern-ui-design`](../skills/modern-ui-design/SKILL.md) | React + Tailwind v4 (`ts-rs`) **or** Native GPUI (`gpui-tokens.md`) | Build / typecheck & visual check pass | Build / typecheck & visual check pass |
+| 6 | [`shipping-a-rust-product`](../skills/shipping-a-rust-product/SKILL.md) | Container, pipeline, deploy stack, local cluster smoke, DEV-first plan, handoff runbook | Infra approves the plan; first deploy verified live | Build & smoke-test artifacts; nothing applied before the plan is approved |
+
+**Brownfield entry.** When a UI or prototype already exists, Stage 1 reads it first and Stage 2 records its contract as `[existing]` decisions; the first build task turns that contract into `L1 spec` DTOs the UI can adopt.
 
 > [!TIP]
-> Human gates protect product scope in Stages 1–3; mechanical gates (`xtask verify`, `tsc`, visual checks) protect code quality in Stages 4–5 — even in autonomous mode.
+> Human gates protect product scope in Stages 1–3; mechanical gates (`xtask verify`, `tsc`, visual checks) protect code quality in Stages 4–5 — even in autonomous mode. Stage 6 adds the infra team's approval and a check on the live system, and a fresh-context review comes before every handoff.
 
 ## 3. Layered Workspace DAG & Mechanical Verification
 
@@ -85,11 +89,11 @@ flowchart LR
 
 **Route 2 — `xtask verify` gate:**
 
-1. Runs `cargo run -p xtask -- verify`.
+1. Runs `cargo run -p xtask -- verify` and checks `cargo fmt --check`.
 2. Walks `cargo metadata` to prove the `L0`–`L5` dependency DAG has zero upward or sideways leaks.
 3. Scans `L0`–`L2` source for forbidden I/O (`tokio`, `reqwest`, `sqlx`, `std::fs`, `std::process`, `std::net`).
 4. Exports `ts-rs` bindings and verifies frontend TypeScript types match Rust with zero drift.
-5. Runs `clippy --all-targets -- -D warnings` (`unsafe` forbidden; `unwrap`/`expect`/`panic`/`as` denied) and the full test suite.
+5. Runs `clippy --all-targets -- -D warnings` (`unsafe` forbidden; `unwrap`/`expect`/`panic`/`as` denied) and the full test suite in an isolated temp dir that must be empty afterwards.
 
 ### Generated Workspace Layout
 
@@ -155,6 +159,8 @@ Cross-platform and Edition 2024 traps already guarded inside [`planning-rust-bui
 | `tray-icon` macOS thread & `sysinfo 0.40+` | Off-main-thread Cocoa crash; `System::new()` returns `Result` | Initialize `TrayIcon` inside `Application::new().run(...)`; propagate `System::new()?` |
 | `ts-rs` exporting `u64`/`i64` as `bigint` | Breaks JSON number interop in React/TypeScript | Annotate numeric fields with `#[ts(type = "number")]` and `#[ts(optional)]` |
 | Windows subprocess window flash & paths | Console window pops up in desktop GUIs; `\` breaks `xtask` checks | Set `windows_subsystem = "windows"`, `CREATE_NO_WINDOW`, and normalize `/` in `xtask` |
+| Windows GNU host & CI rustup self-update | `rust-toolchain.toml` pins the version, not the host; rustup can't find itself under a relocated `CARGO_HOME` | `rustup set default-host x86_64-pc-windows-msvc`; CI installs with `--no-self-update` |
+| Tests leaking temp folders | Ad-hoc `temp_dir()` helpers leave one folder per run | `tempfile::TempDir` guards; the `tests` gate runs in an isolated temp dir and fails on leftovers |
 
 ---
 
