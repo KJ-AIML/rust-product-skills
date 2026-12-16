@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- Source of docs/assets/workspace-tree-{light,dark}.png.
+     Render: chrome --headless=new --hide-scrollbars --window-size=944,930 --virtual-time-budget=8000
+             --screenshot=<out>.png "file:///<path>/workspace-tree.html?theme=light|dark" -->
+<html lang="en"><head><meta charset="utf-8"><title>rust-workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=block" rel="stylesheet">
+<style>
+:root{--page:#efeff1;--win:#ffffff;--line:#e4e4e8;--ink:#1f1f23;--com:#7b7b85;--strong:#1f1f23;--dot:#d6d6db;--bar:#8b8b94}
+[data-theme=dark]{--page:#09090b;--win:#121214;--line:#2a2a2f;--ink:#f4f4f5;--com:#9d9da6;--strong:#f4f4f5;--dot:#3a3a40;--bar:#a1a1aa}
+*{box-sizing:border-box;margin:0}
+html,body{width:944px;height:930px;background:radial-gradient(ellipse at top,var(--page),var(--page));font-family:'JetBrains Mono',Consolas,monospace}
+.win{position:absolute;left:45px;top:41px;width:854px;bottom:41px;border-radius:14px;background:var(--win);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.08)}
+.bar{height:38px;display:flex;align-items:center;justify-content:center;position:relative;color:var(--bar);font-size:12px}
+.bar i{position:absolute;top:14px;width:11px;height:11px;border-radius:50%;background:var(--dot)}
+pre{padding:6px 24px 0;font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0;font:13px/22.4px 'JetBrains Mono',Consolas,monospace;color:var(--ink);font-weight:600}
+.c{color:var(--com);font-weight:400}
+.c b{color:var(--strong);font-weight:700}
+</style></head><body>
+<script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||'light'</script>
+<div class="win"><div class="bar"><i style="left:16px"></i><i style="left:34px"></i><i style="left:52px"></i>rust-workspace</div>
+<pre>rust-product/
+|-- apps/                          <span class="c"># Thin delivery shells (zero SQL or domain logic)</span>
+|   |-- server/                    <span class="c"># Profile A: Axum HTTP / MCP / worker</span>
+|   |-- desktop/                   <span class="c"># Profile B: Tauri v2 shell, tray, mod ipc</span>
+|   |-- &lt;app&gt;-desktop/             <span class="c"># Profile C: Native GPUI window + menu bar / tray</span>
+|   `-- cli/                       <span class="c"># Clap CLI sharing the same L4 Engine</span>
+|-- crates/                        <span class="c"># Strict L0-L5 DAG enforced by <b>xtask verify</b></span>
+|   |-- &lt;app&gt;-primitives/          <span class="c"># <b>L0:</b> Value types, IDs, enums (zero I/O)</span>
+|   |-- &lt;app&gt;-spec/                <span class="c"># <b>L1:</b> CommandId, AccessPolicy, <b>ts-rs</b> DTOs</span>
+|   |-- &lt;app&gt;-domain/              <span class="c"># <b>L2:</b> Pure parsers &amp; rules R1..Rn (zero I/O)</span>
+|   |-- &lt;app&gt;-store/               <span class="c"># <b>L3:</b> Sole persistence boundary (RLS / SQLite / JSON)</span>
+|   |-- &lt;app&gt;-engine/              <span class="c"># <b>L4: Engine::execute</b>, CatchUnwind, audit, L5 ports</span>
+|   `-- &lt;app&gt;-integrations/        <span class="c"># <b>L5:</b> HTTP (reqwest), subprocesses, OS APIs</span>
+|-- web/                           <span class="c"># Brand-neutral UI (React 19 + Tailwind v4)</span>
+|   |-- src/
+|   |   |-- generated/             <span class="c"># Auto-exported <b>ts-rs</b> bindings</span>
+|   |   `-- bridge/                <span class="c"># Tauri / HTTP bridge + Preview Mode</span>
+|   `-- package.json
+|-- xtask/                         <span class="c"># Gates: fmt, layers, purity, codegen, lints, tests</span>
+|   `-- src/main.rs
+|-- deploy/                        <span class="c"># <b>Ship:</b> smoke tests, IaC stack, handoff runbook</span>
+|-- docs/
+|   |-- decisions/ADR-001.md       <span class="c"># [user] · [call] · [existing] decisions &amp; R1..Rn</span>
+|   `-- plans/p1-plan.md           <span class="c"># Bottom-up DAG tasks &amp; top 5 failure modes</span>
+|-- .github/
+|   `-- workflows/ci.yml           <span class="c"># Runs cargo run -p xtask -- verify + web build</span>
+|-- .gitattributes                 <span class="c"># LF line endings for *.rs, *.toml, *.sh, *.sql</span>
+|-- .gitignore
+|-- Cargo.toml                     <span class="c"># <b>Edition 2024</b>, resolver 3, unsafe forbid, deny lints</span>
+|-- Cargo.lock                     <span class="c"># Single committed lockfile</span>
+|-- clippy.toml                    <span class="c"># Denies unwrap / expect / panic even in tests</span>
+|-- Dockerfile                     <span class="c"># Distroless nonroot runtime image (if shipped)</span>
+|-- rust-toolchain.toml            <span class="c"># Pinned Rust toolchain + clippy &amp; rustfmt</span>
+`-- README.md</pre></div>
+</body></html>

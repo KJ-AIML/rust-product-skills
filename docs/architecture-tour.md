@@ -100,7 +100,7 @@ flowchart LR
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/workspace-tree-dark.png">
-    <img src="assets/workspace-tree-light.png" width="780" alt="Annotated Rust product workspace tree showing apps, crates L0 through L5, web frontend, xtask verify, docs, CI, and root configs">
+    <img src="assets/workspace-tree-light.png" width="780" alt="Annotated Rust product workspace tree showing apps (Axum, Tauri v2, Native GPUI, CLI), crates L0 through L5, web frontend, xtask verify gates, deploy assets, docs, CI, Dockerfile, and root configs">
   </picture>
 </p>
 

@@ -150,7 +150,7 @@ Each skill follows the open [agentskills.io](https://agentskills.io) specificati
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-blueprint-dark.png">
-    <img src="docs/assets/architecture-blueprint-light.png" width="860" alt="Layered Rust L0 through L5 workspace architecture blueprint showing Delivery Surfaces, inverted L5 Integrations port, L4 Engine, L3 Store, zero-I/O Pure Core, ts-rs codegen, and the 5-stage cargo xtask verify gate">
+    <img src="docs/assets/architecture-blueprint-light.png" width="860" alt="Layered Rust L0 through L5 workspace architecture blueprint showing Delivery Surfaces, inverted L5 Integrations port, L4 Engine, L3 Store, zero-I/O Pure Core, ts-rs codegen, and the six-gate cargo xtask verify harness (fmt, layers, purity, codegen, clippy, leak-free tests)">
   </picture>
   <br>
   <sub>Strict <code>L0</code>–<code>L5</code> workspace DAG with inverted <code>L5</code> port traits, <code>ts-rs</code> codegen, and the <code>cargo run -p xtask -- verify</code> gate harness.</sub>
@@ -173,7 +173,7 @@ Every product scaffolded with [`rust-architecture-baseline`](skills/rust-archite
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workspace-tree-dark.png">
-    <img src="docs/assets/workspace-tree-light.png" width="780" alt="Annotated Rust product workspace tree showing apps, crates L0 through L5, web frontend with generated ts-rs bindings, xtask verify, docs, CI, and Edition 2024 root configs">
+    <img src="docs/assets/workspace-tree-light.png" width="780" alt="Annotated Rust product workspace tree showing apps (Axum, Tauri v2, Native GPUI, CLI), crates L0 through L5, web frontend with generated ts-rs bindings, xtask verify gates, deploy assets, docs, CI, Dockerfile, and Edition 2024 root configs">
   </picture>
 </p>
 

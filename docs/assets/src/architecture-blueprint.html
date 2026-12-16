@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- Source of docs/assets/architecture-blueprint-{light,dark}.png.
+     Render: chrome --headless=new --hide-scrollbars --window-size=1060,800 --virtual-time-budget=8000
+             --screenshot=<out>.png "file:///<path>/architecture-blueprint.html?theme=light|dark" -->
+<html lang="en"><head><meta charset="utf-8"><title>Layered Workspace Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<style>
+:root{
+  --page:#f4f2ee; --card:#fbf9f4; --cardline:#e6e1d6; --dot:#e2ddd2; --ink:#1c1b19; --mute:#6f6a62; --rule:#e3ded3;
+  --box:#fffdf9; --boxline:#e7e2d8; --dash:#ddd6c8;
+  --or:#c2651a; --orbg:#fbefe6; --orline:#efc8a6; --orchip:#fbe8d8;
+  --bl:#3a63c4; --blbg:#eef1fb; --blline:#c9d4f2; --blchip:#e3eafb;
+  --gr:#2f8a5f; --grbg:#eef6f1; --grline:#b9dcc6; --grchip:#ddefe4;
+  --te:#1f8f82; --techip:#dcf1ee; --teline:#a9ddd5;
+  --re:#b8343a; --rebg:#f8e3e1; --reline:#e8b4b1;
+  --ne:#55524c; --nechip:#ecebe7; --neline:#d3cfc6;
+  --arrow:#8a857c;
+}
+[data-theme=dark]{
+  --page:#0b0b0d; --card:#121214; --cardline:#2a2a2f; --dot:#222226; --ink:#f2f2f3; --mute:#a1a1aa; --rule:#2a2a2f;
+  --box:#18181b; --boxline:#2e2e33; --dash:#38383e;
+  --or:#f0a35e; --orbg:#1b1510; --orline:#5a3b21; --orchip:#2b1d10;
+  --bl:#7aa7f0; --blbg:#111824; --blline:#2c4a73; --blchip:#16243a;
+  --gr:#5fd1a0; --grbg:#0f1b17; --grline:#1f5a44; --grchip:#12291f;
+  --te:#46d9c3; --techip:#0f2a27; --teline:#1d5a52;
+  --re:#ff8a8a; --rebg:#2a1414; --reline:#6b2a2a;
+  --ne:#c8c8cf; --nechip:#1f1f23; --neline:#3a3a40;
+  --arrow:#8e8e96;
+}
+*{box-sizing:border-box;margin:0}
+html,body{width:1060px;height:800px;background:var(--page);font-family:'JetBrains Mono',Consolas,monospace;color:var(--ink)}
+.card{position:absolute;left:37px;top:33px;width:986px;height:734px;border-radius:18px;background:var(--card);border:1px solid var(--cardline);
+  background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:14px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.abs{position:absolute}
+.head{left:61px;right:61px;top:55px;height:25px;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.head>*{flex-shrink:0}
+.pill{height:25px;padding:0 11px;border-radius:99px;border:1px solid var(--orline);background:var(--orchip);color:var(--or);font-size:11.5px;font-weight:700;letter-spacing:.09em;display:flex;align-items:center}
+.title{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+.legend{margin-left:auto;font-size:10.5px;color:var(--mute);display:flex;gap:14px;align-items:center}
+.legend i{display:inline-block;width:16px;margin-right:6px;vertical-align:middle;border-top:2px solid var(--arrow)}
+.legend i.o{border-top:2px dashed var(--or)} .legend i.t{border-top:2px dashed var(--te)}
+.hr{left:61px;top:91px;width:938px;border-top:1px solid var(--rule)}
+.group{border-radius:13px;padding:0}
+.glabel{position:absolute;left:12px;top:13px;font-size:10.5px;font-weight:700;letter-spacing:.09em}
+.box{position:absolute;border-radius:9px;background:var(--box);border:1px solid var(--boxline);padding:11px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.box h4{font-size:13px;font-weight:700;margin-bottom:6px}
+.box p{font-size:10.5px;line-height:1.55;color:var(--mute);letter-spacing:-.015em}
+.box ul{list-style:none;padding:0;letter-spacing:-.015em;font-size:10px;line-height:1.62;color:var(--ink);border-top:1px dashed var(--dash);margin-top:8px;padding-top:6px}
+.box ul li::before{content:"• "}
+.box .plain li::before{content:""}
+.tag{position:absolute;right:11px;top:10px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid}
+.t-te{color:var(--te);background:var(--techip);border-color:var(--teline)}
+.t-or{color:var(--or);background:var(--orchip);border-color:var(--orline)}
+.t-bl{color:var(--bl);background:var(--blchip);border-color:var(--blline)}
+.t-gr{color:var(--gr);background:var(--grchip);border-color:var(--grline)}
+.lbl{font-size:10.5px;color:var(--mute);background:var(--card);padding:0 3px}
+.bar{left:61px;top:620px;width:938px;height:128px;border-radius:11px;background:var(--box);border:1px solid var(--boxline)}
+.cmd{position:absolute;left:15px;top:14px;font-size:13px;font-weight:700}
+.cmd span{color:var(--mute)}
+.zero{position:absolute;right:15px;top:16px;font-size:11px;color:var(--mute)}
+.chips{position:absolute;left:15px;right:15px;top:44px;display:flex;gap:8px}
+.chip{flex:auto;text-align:center;font-size:11.5px;font-weight:600;padding:6px 8px;border-radius:7px;border:1px solid;white-space:nowrap}
+.c-ne{color:var(--ne);background:var(--nechip);border-color:var(--neline)}
+.lints{position:absolute;left:15px;right:15px;top:91px;border-top:1px solid var(--rule);padding-top:9px;font-size:11px;color:var(--mute)}
+.lints b{color:var(--ink);font-weight:600}
+svg{position:absolute;left:0;top:0;width:1060px;height:800px;pointer-events:none}
+</style></head>
+<body>
+<script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||'light'</script>
+<div class="card"></div>
+<div class="abs head"><div class="pill">RUST EDITION 2024</div><div class="title">Layered Workspace Architecture (L0-L5 DAG)</div><div class="legend"><span><i></i>depends / calls</span><span><i class="o"></i>inverted L5 port</span><span><i class="t"></i>ts-rs codegen</span></div></div>
+<div class="abs hr"></div>
+
+<!-- Delivery surfaces -->
+<div class="abs group" style="left:62px;top:139px;width:260px;height:257px;background:var(--orbg);border:1px solid var(--orline)"><div class="glabel" style="color:var(--or)">DELIVERY SURFACES</div></div>
+<div class="box" style="left:74px;top:175px;width:235px;height:77px"><h4>web/ UI</h4><span class="tag t-te">ts-rs</span><p>React 19 + Tailwind v4 consuming generated Rust DTOs.</p></div>
+<div class="box" style="left:74px;top:263px;width:235px;height:121px"><h4>apps/*</h4><span class="tag t-or">SHELLS</span><p>Thin transport shells — zero SQL, zero business rules.</p>
+  <ul class="plain"><li>Service: Axum · MCP · Worker</li><li>Desktop: Tauri v2 · GPUI · CLI</li></ul></div>
+
+<!-- External I/O -->
+<div class="abs group" style="left:62px;top:412px;width:260px;height:186px;background:var(--orbg);border:1px dashed var(--orline)"><div class="glabel" style="color:var(--or)">EXTERNAL I/O ADAPTER</div></div>
+<div class="box" style="left:74px;top:449px;width:235px;height:135px"><h4>integrations</h4><span class="tag t-or">L5</span><p>Only crate allowed to call HTTP (reqwest), subprocesses, or OS APIs.</p>
+  <ul class="plain"><li>Timeouts &amp; byte caps</li><li>Implements L4 traits · no L3</li></ul></div>
+
+<!-- Orchestration -->
+<div class="abs group" style="left:376px;top:139px;width:284px;height:459px;background:var(--blbg);border:1px solid var(--blline)"><div class="glabel" style="color:var(--bl)">ORCHESTRATION &amp; PERSISTENCE</div></div>
+<div class="box" style="left:389px;top:175px;width:259px;height:153px"><h4>engine</h4><span class="tag t-bl">L4</span><p>Single CommandRegistry + fixed Engine::execute pipeline.</p>
+  <ul><li>Default-deny AccessPolicy</li><li>CatchUnwind panic boundary</li><li>Central redacted audit trail</li><li>Defines L5 port traits (no L5 dep)</li></ul></div>
+<div class="box" style="left:389px;top:451px;width:259px;height:135px"><h4>store</h4><span class="tag t-bl">L3</span><p>Sole persistence boundary in the entire workspace.</p>
+  <ul><li>Service: Postgres + forced RLS</li><li>Local: SQLite / atomic JSON</li><li>No I/O inside open DB tx</li></ul></div>
+
+<!-- Pure core -->
+<div class="abs group" style="left:714px;top:139px;width:260px;height:459px;background:var(--grbg);border:1px solid var(--grline)"><div class="glabel" style="color:var(--gr);top:15px">PURE CORE</div><span class="tag t-gr" style="top:11px">ZERO I/O</span></div>
+<div class="box" style="left:726px;top:181px;width:235px;height:78px"><h4>domain</h4><span class="tag t-gr">L2</span><p>Pure parsers, state transitions, and engine rules R1..Rn.</p></div>
+<div class="box" style="left:726px;top:270px;width:235px;height:78px"><h4>spec</h4><span class="tag t-gr">L1</span><p>CommandId, AccessPolicy, error enums &amp; ts-rs DTOs.</p></div>
+<div class="box" style="left:726px;top:359px;width:235px;height:78px"><h4>primitives</h4><span class="tag t-gr">L0</span><p>Typed IDs, value objects, domain enums (std/serde only).</p></div>
+<div class="box" style="left:726px;top:524px;width:235px;height:62px;background:var(--rebg);border-color:var(--reline)"><p style="color:var(--re);font-size:10.5px;line-height:1.5"><b>Banned in L0-L2:</b><br>tokio · reqwest · sqlx · tauri<br>std::fs · std::process · std::net</p></div>
+
+<!-- Arrows -->
+<svg viewBox="0 0 1060 800">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--arrow)"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--or)"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--te)"/></marker>
+  </defs>
+  <path d="M962,305 L989,305 L989,123 L192,123 L192,138" fill="none" stroke="var(--te)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#t)"/>
+  <path d="M322,287 L372,287" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M322,513 L350,513 L350,317 L372,317" fill="none" stroke="var(--or)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#o)"/>
+  <path d="M648,215 L722,215" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M517,328 L517,447" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M648,513 L688,513 L688,238 L722,238" fill="none" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>
+<div class="abs" style="left:440px;top:115px"><span class="lbl" style="color:var(--te);font-weight:600">ts-rs codegen (L1 -&gt; web/src/generated)</span></div>
+<div class="abs" style="left:334px;top:271px"><span class="lbl">exec</span></div>
+<div class="abs" style="left:336px;top:414px"><span class="lbl" style="color:var(--or)">impl</span></div>
+<div class="abs" style="left:668px;top:199px"><span class="lbl">rules</span></div>
+<div class="abs" style="left:529px;top:379px"><span class="lbl">persist</span></div>
+<div class="abs" style="left:668px;top:377px"><span class="lbl">types</span></div>
+
+<!-- xtask verify -->
+<div class="abs bar">
+  <div class="cmd"><span>$</span> cargo run -p xtask -- verify</div>
+  <div class="zero">Zero drift locally &amp; in CI</div>
+  <div class="chips">
+    <div class="chip c-ne">00 fmt --check</div>
+    <div class="chip t-gr">01 layers DAG</div>
+    <div class="chip t-te">02 L0-L2 purity</div>
+    <div class="chip t-bl">03 ts-rs codegen</div>
+    <div class="chip t-or">04 clippy -D warn</div>
+    <div class="chip t-gr">05 tests · no temp leaks + RLS</div>
+  </div>
+  <div class="lints">Workspace lints: <b>unsafe_code = "forbid"</b> · denied: <b>unwrap expect panic todo unreachable dbg as</b></div>
+</div>
+</body></html>
